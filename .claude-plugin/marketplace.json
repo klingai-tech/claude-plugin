@@ -1,0 +1,14 @@
+{
+  "name": "klingai",
+  "description": "Kling AI plugins for Claude Code",
+  "owner": {
+    "name": "KLING AI Pte Ltd"
+  },
+  "plugins": [
+    {
+      "name": "kling-ai",
+      "source": "./",
+      "description": "Create and edit images, generate videos with Kling 4.0 or Kling 4.0 Flash when available, apply motion control, reuse Elements, and track tasks with Kling AI in Claude."
+    }
+  ]
+}
