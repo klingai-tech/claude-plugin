@@ -45,6 +45,16 @@ then return to Claude Code and check that the server is connected.
 On Claude Code 2.1.292 or later, `claude plugin install kling-ai --marketplace klingai-tech/claude-plugin`
 adds the marketplace and installs the plugin in one command.
 
+### Qwen Code
+
+Qwen Code can install this Claude Code Marketplace plugin as an extension:
+
+```bash
+qwen extensions install klingai-tech/claude-plugin:kling-ai
+```
+
+Restart Qwen Code, open `/mcp`, and authenticate the `kling-ai` server with your Global Kling account. Qwen Code converts the plugin's HTTP MCP configuration and supports OAuth discovery for remote MCP servers. Generation uses Global Kling credits. See the [Qwen Code extension guide](https://qwenlm.github.io/qwen-code-docs/en/users/extension/introduction/) and [MCP OAuth guide](https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/).
+
 ### GitHub Copilot CLI and VS Code
 
 - **GitHub Copilot CLI** — Add this official marketplace with `copilot plugin marketplace add klingai-tech/claude-plugin`, then install with `copilot plugin install kling-ai@klingai`.
