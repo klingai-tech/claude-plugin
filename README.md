@@ -274,6 +274,21 @@ To install the full Agent Plugin with its bundled Skills, open **Powers** →
 `https://github.com/klingai-tech/claude-plugin`. Kiro reads the root
 `plugin.json` and `mcp.json`; see the [Kiro install guide](https://kiro.dev/docs/powers/installation/).
 
+## Import to Kimi Work
+
+Kimi Work's Plugin Builder can import public plugin repositories and convert
+supported agent-plugin manifests into a personal Kimi plugin. In Kimi Work,
+choose **Custom plugin** in the plugin marketplace or invoke **Plugin Builder**,
+then provide `https://github.com/klingai-tech/claude-plugin`. After conversion,
+verify that the `kling-ai` MCP server uses `https://kling.ai/mcp/plugin` and
+authorize with your Global Kling account. A read-only account query can confirm
+the connection; image and video generation uses Global Kling credits.
+
+Personal imports are not entries in Kimi's official marketplace. After basic
+testing, open the plugin details and use the feedback control to apply for
+official marketplace publication. See Kimi's guides for [importing a plugin](https://www.kimi.ai/help/plugins-and-skills/create)
+and [requesting marketplace publication](https://www.kimi.ai/help/plugins-and-skills/publish).
+
 ## Privacy and support
 
 - [Privacy policy](https://kling.ai/docs/privacy-policy)
