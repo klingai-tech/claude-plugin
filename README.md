@@ -53,7 +53,9 @@ adds the marketplace and installs the plugin in one command.
 
 ### Antigravity CLI
 
-Antigravity CLI can import plugins from an existing Claude Code installation. Install Kling AI for Claude Code, then import it into Antigravity:
+Kling AI is already available in the [Antigravity Partner Marketplace](https://antigravity.google/docs/marketplace/?plugin=kling-ai#browse-marketplace-plugins). In the Antigravity CLI, install the published plugin with `agy plugin install kling-ai@antigravity-plugins-partners`. Marketplace installation requires an active `agy` sign-in session; authenticate with your Global Kling account when prompted.
+
+You can also import plugins from an existing Claude Code installation. Install Kling AI for Claude Code, then import it into Antigravity:
 
 ```bash
 claude plugin marketplace add klingai-tech/claude-plugin
