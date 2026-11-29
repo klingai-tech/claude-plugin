@@ -114,6 +114,8 @@ npx skills add https://github.com/klingai-tech/claude-plugin --skill kling-ai
 
 This installs the selected Skill and its references only; it does not register the OAuth MCP connection or install the complete plugin. For the full integration, including the MCP connection and bundled Skills, use the Claude Code steps above.
 
+You can also browse the [Kling AI plugin listing on Skills Playground](https://skillsplayground.com/skills/klingai-tech-claude-plugin-kling-ai/).
+
 ## What the plugin includes
 
 This plugin contains:
