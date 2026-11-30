@@ -12,6 +12,8 @@ credits, and tasks are separate between regions.
 
 For client-specific MCP setup steps across Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI and other clients, see the [mcp.tc community listing](https://mcp.tc/i/kling-ai).
 
+For Agent Plugins-compatible clients, see the [Global plugin listing](https://agent-plugins.directory/klingai-tech/kling-ai-global-plugin) for install options and manifest details.
+
 [![Kling AI on mcp.tc](https://mcp.tc/i/kling-ai/badge.svg)](https://mcp.tc/i/kling-ai)
 
 ## Quick start
