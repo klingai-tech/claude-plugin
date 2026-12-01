@@ -10,6 +10,12 @@ credits, and tasks are separate between regions.
 
 [Official Kling MCP and CLI guide](https://kling.ai/app/mcp/guide)
 
+For client-specific MCP setup steps across Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI and other clients, see the [mcp.tc community listing](https://mcp.tc/i/kling-ai).
+
+For Agent Plugins-compatible clients, see the [Global plugin listing](https://agent-plugins.directory/klingai-tech/kling-ai-global-plugin) for install options and manifest details.
+
+[![Kling AI on mcp.tc](https://mcp.tc/i/kling-ai/badge.svg)](https://mcp.tc/i/kling-ai)
+
 ## Quick start
 
 Choose the instructions for the Claude interface you use.
@@ -41,15 +47,27 @@ then return to Claude Code and check that the server is connected.
 On Claude Code 2.1.292 or later, `claude plugin install kling-ai --marketplace klingai-tech/claude-plugin`
 adds the marketplace and installs the plugin in one command.
 
+### Qwen Code
+
+Qwen Code can install this Claude Code Marketplace plugin as an extension:
+
+```bash
+qwen extensions install klingai-tech/claude-plugin:kling-ai
+```
+
+Restart Qwen Code, open `/mcp`, and authenticate the `kling-ai` server with your Global Kling account. Qwen Code converts the plugin's HTTP MCP configuration and supports OAuth discovery for remote MCP servers. Generation uses Global Kling credits. See the [Qwen Code extension guide](https://qwenlm.github.io/qwen-code-docs/en/users/extension/introduction/) and [MCP OAuth guide](https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/).
+
 ### GitHub Copilot CLI and VS Code
 
 - **GitHub Copilot CLI** — Add this official marketplace with `copilot plugin marketplace add klingai-tech/claude-plugin`, then install with `copilot plugin install kling-ai@klingai`.
-- **VS Code with Copilot** — [Install the Global plugin in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dklingai-tech%252Fclaude-plugin%26plugin%3Dkling-ai). VS Code asks you to confirm before installing. The first connection uses OAuth with your Global Kling account.
+- **VS Code with Copilot** — [Install the Global plugin in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dklingai-tech%252Fclaude-plugin%26plugin%3Dkling-ai-global-plugin). VS Code asks you to confirm before installing. The first connection uses OAuth with your Global Kling account.
 - If the link does not open, run **Chat: Install Plugin from Source** in VS Code and enter `https://github.com/klingai-tech/claude-plugin`.
 
 ### Antigravity CLI
 
-Antigravity CLI can import plugins from an existing Claude Code installation. Install Kling AI for Claude Code, then import it into Antigravity:
+Kling AI is already available in the [Antigravity Partner Marketplace](https://antigravity.google/docs/marketplace/?plugin=kling-ai#browse-marketplace-plugins). In the Antigravity CLI, install the published plugin with `agy plugin install kling-ai@antigravity-plugins-partners`. Marketplace installation requires an active `agy` sign-in session; authenticate with your Global Kling account when prompted.
+
+You can also import plugins from an existing Claude Code installation. Install Kling AI for Claude Code, then import it into Antigravity:
 
 ```bash
 claude plugin marketplace add klingai-tech/claude-plugin
@@ -93,7 +111,7 @@ Start Gemini CLI, then run `/mcp auth kling-ai-global-plugin` to authorize your 
 Use one Kling integration per assistant. The plugin already registers
 `https://kling.ai/mcp/plugin` for you.
 
-- **Manual MCP** — In Claude web or desktop, open **Plugins** (or **Customize → Connectors**), add `https://kling.ai/mcp` as a custom connector, then select **Connect** and authorize your Global Kling account.
+- **Manual MCP** — In Claude web or desktop, open **Plugins** (or **Customize → Connectors**), add `https://kling.ai/mcp/plugin` as a custom connector, then select **Connect** and authorize your Global Kling account.
 - **Standalone CLI** — To use Kling from the terminal, run `npm i -g @klingai/cli-global --registry=https://registry.npmjs.org`, then `kling login` and `kling --help`.
 
 [Official instructions for other MCP clients and CLI commands](https://kling.ai/app/mcp/guide)
@@ -279,6 +297,7 @@ To install the full Agent Plugin with its bundled Skills, open **Powers** →
 **Add Custom Power** → **Import power from GitHub** and enter
 `https://github.com/klingai-tech/claude-plugin`. Kiro reads the root
 `plugin.json` and `mcp.json`; see the [Kiro install guide](https://kiro.dev/docs/powers/installation/).
+
 
 ## Privacy and support
 
