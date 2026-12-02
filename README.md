@@ -10,6 +10,8 @@ credits, and tasks are separate between regions.
 
 [Official Kling MCP and CLI guide](https://kling.ai/app/mcp/guide)
 
+[![Kling AI Global Plugin on Glama](https://glama.ai/mcp/connectors/io.github.klingai-dev/kling-ai/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.klingai-dev/kling-ai)
+
 For client-specific MCP setup steps across Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI and other clients, see the [mcp.tc community listing](https://mcp.tc/i/kling-ai).
 
 For Agent Plugins-compatible clients, see the [Global plugin listing](https://agent-plugins.directory/klingai-tech/kling-ai-global-plugin) for install options and manifest details.
