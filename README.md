@@ -146,7 +146,7 @@ This plugin contains:
 
 | Skill | Purpose |
 | --- | --- |
-| `kling-ai` | Request routing, Elements, motion-library browsing, uploads, credits, task status, and account switching |
+| `kling-ai` | Official workflow discovery and routing, Elements, motion-library browsing, uploads, credits, task status, and account switching |
 | `kling-ai-generate-image` | Text-to-image, image-to-image, reference handling, prompt construction, and image scene guidance |
 | `kling-ai-generate-video` | Text-to-video, image-to-video, omni reference, keyframes, supported audio inputs, motion control, and single-shot or multi-shot planning |
 
@@ -169,6 +169,51 @@ directories, pass the archive path to `claude --plugin-dir`.
 ## Use
 
 Ask Claude in natural language. You can name the model you want to use.
+
+### Official creative workflow Skills
+
+Ask “What official Kling Skills are available?” or “Use an official Kling Skill
+to make a product brand film.” When the connected MCP exposes `skill_catalog`,
+Claude lists the current workflows, selects a matching Skill, reads its entry
+and required package files, and follows that workflow. The catalog supplies the
+current names, descriptions, and versions; availability can vary by connection.
+The local Skill first routes each new creative objective, including prompt-only
+writing and standalone images/videos with complete prompts. If you explicitly ask
+to preserve a completed prompt/plan and skip creative workflows, it instead uses
+direct execution: it keeps your prompt and confirmed settings, checks only what
+execution requires, and submits the approved intent at most once. A complete prompt
+or “directly generate” alone does not skip routing. Otherwise it checks the remote
+catalog before applying bundled creative rules: a match hands off to the remote
+package; an absent catalog tool or no match uses the bundled workflow. An exact
+user-supplied ID is read directly when supported; other new objectives use a fresh
+catalog. Text-only requests still end with text, without preparing or submitting
+generation just because a workflow was selected.
+If you explicitly ask to execute a completed plan and skip creative workflows,
+the assistant preserves the original prompt and settings, skips both creative
+routes, and performs only necessary execution and authorization checks.
+Skill names, IDs, counts, and categories
+are not fixed in the plugin, so newly added Skills can be used without a plugin
+update.
+
+Selecting an official Skill hands the task over to that package. The three
+bundled Skills stop supplying workflow instructions for that task, including
+their image/video prompt rules and generation defaults. References inside the
+official package are read from that same package, even when their filenames
+match a bundled Skill. Follow-ups continue with the selected official workflow.
+User inputs, generated artifacts, and review evidence remain readable after handoff.
+
+For the same objective, follow-ups retain the selected `direct`, `bundled`, or
+`remote` route. A remote route retains its exact package ID/version and required
+file load progress. A newly available catalog does not switch an existing local
+route. Conversation and handoff summaries preserve the current step, decisions,
+confirmed settings, completed stages, task IDs and submission state. A failed
+required read or unexpected package version blocks execution with progress kept.
+
+If the catalog tool is absent or has no matching workflow, Claude uses the bundled route unless
+you explicitly requested an official Skill. A failed catalog request or missing
+file during an official workflow is reported without silently switching routes.
+Catalog discovery does not submit a generation; user authorization and live
+MCP requirements still apply.
 
 ### Suggested prompts
 
@@ -270,6 +315,14 @@ identities and bundled links, including support for V4 names in public
 documentation. It does not submit paid generation tasks or prove account
 access to a model; live routing and generation still require an authorized
 Claude Code connection.
+
+`npm run test:routing` runs the agent against an isolated stdio MCP fixture.
+It checks actual tool-call order, successful workflow and reference reads,
+complete handoff, continuation, and failure handling. The fixture has no
+provider client and creates no media or paid Kling jobs. The host needs working
+model access. Use `npm run test:routing -- --host codex` for additional Codex
+evidence; this does not replace Claude Code host acceptance. Pass
+`--case complete-prompt` for one case or `--help` for source and output options.
 
 For Claude's component validation, inspect the per-file `contents` in
 `claude plugin validate skills --strict --json`. An empty `contents` array
