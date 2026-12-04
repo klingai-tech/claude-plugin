@@ -98,6 +98,17 @@ link.” in the same chat. Result links expire after 24 hours.
 - **Authorization expired or you selected the wrong account.** Disconnect the current authorization in the MCP or connector panel and sign in again. Before switching regions, check any pending tasks in the original region, disconnect that connection, and enable the plugin for the new region.
 - **Your usable balance is too low.** Kling MCP uses paid credits in your Personal workspace. Top up the same Kling account and ask Claude to continue in the same chat.
 
+### Devin Desktop and CLI
+
+Install the official Global plugin from this public repository, then authorize its MCP server with your Global Kling account:
+
+```bash
+devin plugins install klingai-tech/claude-plugin
+devin mcp login kling-ai
+```
+
+The plugin works in Devin Desktop and Devin CLI. Image and video generation uses credits from the connected Global account. See [Devin plugin installation](https://docs.devin.ai/cli/extensibility/plugins/overview).
+
 ### Gemini CLI
 
 This repository also provides a Gemini CLI extension for Global. Install it from the official repository:
