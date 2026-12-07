@@ -110,6 +110,10 @@ gemini extensions install https://github.com/klingai-tech/claude-plugin
 
 Start Gemini CLI, then run `/mcp auth kling-ai-global-plugin` to authorize your Global account. Run `/mcp` to check the connection. Generation uses credits from the Global account. For China accounts, install the [China extension](https://github.com/klingai-tech/claude-plugin-cn).
 
+### Perplexity
+
+Perplexity supports importing compatible Agent Plugins from public GitHub repositories. Use Perplexity's GitHub plugin import flow with `https://github.com/klingai-tech/claude-plugin`, then authorize your Global Kling account when prompted. Image and video generation uses credits from that account. China accounts should import the [China plugin](https://github.com/klingai-tech/claude-plugin-cn) instead. See Perplexity's [Agent Plugins announcement](https://www.perplexity.ai/changelog/teammates-fully-local-computer-on-mac-and-voice-mode).
+
 ### Connect MCP manually or use the CLI
 
 Use one Kling integration per assistant. The plugin already registers
