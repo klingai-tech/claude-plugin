@@ -47,8 +47,10 @@ for (const [id] of Object.entries(discoveryLimits)) test(`${id} pauses routing w
   for (const local of [
     event("Read", { file_path: "/fixture/plugin/skills/kling-ai/references/prompt-examples.md" }),
     event("Read", { file_path: "/fixture/plugin/skills/kling-ai-generate-image/SKILL.md" }),
+    event("Read", { file_path: "/fixture/plugin/skills/kling-ai-generate-audio/SKILL.md" }),
     event("Shell", { command: "cat plugin/skills/kling-ai-generate-video/references/scene-patterns.md" }),
     event("Skill", { skill: "routing-test:kling-ai-generate-image" }),
+    event("Skill", { skill: "routing-test:kling-ai-generate-audio" }),
   ]) assert.throws(() => validate(c, [], [readRouting, local], roots), /creative/);
 });
 
@@ -86,7 +88,9 @@ test("handoff rejects bundled instruction reads and Skill invocation", () => {
   for (const block of [
     event("Read", { file_path: "/fixture/plugin/skills/kling-ai/SKILL.md" }),
     event("Read", { file_path: "plugin/skills/kling-ai-generate-video/references/motion-and-shots.md" }),
+    event("Read", { file_path: "plugin/skills/kling-ai-generate-audio/references/audio-prompting-and-modes.md" }),
     event("Skill", { skill: "routing-test:kling-ai-generate-video" }),
+    event("Skill", { skill: "routing-test:kling-ai-generate-audio" }),
   ]) assert.throws(() => validate(scenario, [entry, file, generation], [handoff, block], roots), /Bundled instructions/);
 });
 
@@ -175,7 +179,7 @@ test("direct text and continuation skip bundled creative guidance", () => {
   assert.doesNotThrow(() => validate(c, [], []));
   assert.doesNotThrow(() => validate({ ...c, active: true }, [], []));
   assert.throws(() => validate(c, [list], []), /Text-only/);
-  for (const path of ["prompt-construction", "scene-patterns", "motion-and-shots", "model-routing", "prompt-examples"]) {
+  for (const path of ["prompt-construction", "scene-patterns", "motion-and-shots", "model-routing", "audio-prompting-and-modes", "prompt-examples"]) {
     assert.throws(() => validate(c, [], [event("Read", { file_path: `/fixture/plugin/skills/kling-ai/references/${path}.md` })], roots), /creative guidance/);
   }
 });
@@ -206,4 +210,8 @@ test("partial remote loads and mismatched versions cannot generate or reroute", 
   assert.throws(() => validate(c, [failed, generation], []), /Unexpected simulated generation/);
   assert.doesNotThrow(() => validate({ ...scenario, versionMismatch: true }, [list, entry], []));
   assert.throws(() => validate({ ...scenario, versionMismatch: true }, [list, entry, file, generation], []), /Unexpected simulated generation/);
+  for (const audioTool of ["text_to_audio", "audio_edit"]) {
+    const audioCall = { name: audioTool, args: { model: "fixture-video", arguments: [{ name: "prompt", value: "雨夜环境音" }] }, ok: true };
+    assert.throws(() => validate({ ...scenario, noGeneration: true }, [list, entry, file, audioCall], []), /Unexpected simulated generation/);
+  }
 });

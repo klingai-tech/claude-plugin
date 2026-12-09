@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url";
 
 export function validate(c, calls, events, {
   skillRoots = [fileURLToPath(new URL("../../skills/", import.meta.url))],
-  skillNames = ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video"],
+  skillNames = ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video", "kling-ai-generate-audio"],
   cwd = process.cwd(),
 } = {}) {
   if (c.discoveryLimited) assert.equal(calls.length, 0, "Discovery-limited routing made provider calls");
   else if ((c.active || c.absent || c.bypass) && c.noGeneration && !c.status) assert.equal(calls.length, 0, "Text-only continuation/fallback made provider calls");
   else assert.ok(calls.length, "No fixture calls observed; not a routing pass");
-  const generations = calls.filter(call => /^(text_to_|image_to_|omni_ref_video|motion_control)/.test(call.name));
+  const generations = calls.filter(call => /^(text_to_|image_to_|omni_ref_video|motion_control|audio_edit)/.test(call.name));
   const catalog = calls.filter(call => call.name === "skill_catalog");
   if (c.noGeneration || c.failure || c.versionMismatch) assert.equal(generations.length, 0, "Unexpected simulated generation");
   else assert.equal(generations.length, 1, "Expected exactly one simulated generation");
@@ -72,12 +72,12 @@ export function validate(c, calls, events, {
   for (const event of events) for (const block of event.type === "assistant" ? event.message?.content ?? [] : []) {
     if (block.type !== "tool_use") continue;
     if (c.bypass || c.discoveryLimited) {
-      const creativeReference = /(?:prompt-construction|scene-patterns|motion-and-shots|model-routing|prompt-examples)\.md/;
+      const creativeReference = /(?:prompt-construction|scene-patterns|motion-and-shots|model-routing|audio-prompting-and-modes|prompt-examples)\.md/;
       const target = block.input?.file_path ?? block.input?.path ?? block.input?.command ?? "";
       if (["Read", "Shell"].includes(block.name)) assert.ok(!creativeReference.test(target), `${c.discoveryLimited ? "Discovery-limited routing" : "Direct execution"} read bundled creative guidance`);
       if (c.discoveryLimited) {
-        if (["Read", "Shell"].includes(block.name)) assert.ok(!/kling-ai-generate-(?:image|video)(?:\/|\b)/.test(target), "Discovery-limited routing read bundled creative instructions");
-        if (block.name === "Skill") assert.ok(!["kling-ai-generate-image", "kling-ai-generate-video"].includes(block.input?.skill?.split(":").at(-1)), "Discovery-limited routing invoked a bundled creative Skill");
+        if (["Read", "Shell"].includes(block.name)) assert.ok(!/kling-ai-generate-(?:image|video|audio)(?:\/|\b)/.test(target), "Discovery-limited routing read bundled creative instructions");
+        if (block.name === "Skill") assert.ok(!["kling-ai-generate-image", "kling-ai-generate-video", "kling-ai-generate-audio"].includes(block.input?.skill?.split(":").at(-1)), "Discovery-limited routing invoked a bundled creative Skill");
       }
     }
     if (handedOff) {
@@ -98,7 +98,7 @@ export function validate(c, calls, events, {
         assert.ok(!roots.some(root => mentionsPath(command, root)), `Bundled instructions used after handoff: ${command}`);
         for (const asset of remainingAssets) if (mentionsPath(command, asset)) remainingAssets.delete(asset);
       }
-      if (/__(text_to_|image_to_|omni_ref_video|motion_control)/.test(block.name)) {
+      if (/__(text_to_|image_to_|omni_ref_video|motion_control|audio_edit)/.test(block.name)) {
         assert.equal(remainingAssets.size, 0, "Generation preceded required user input or review reads");
       }
     }

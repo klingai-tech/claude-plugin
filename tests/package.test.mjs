@@ -66,11 +66,11 @@ test("README and Skill offer the same five suggested prompts per language", () =
   assert.equal(prompts.length, 10);
   for (const [examples, expected] of [
     [prompts.slice(0, 5), [
-      /Kling Image 4\.0.*three 8K images in one request/, /Kling 4\.0 to generate/,
+      /Kling Image 4\.0.*three images in one request/, /Kling 4\.0 to generate/,
       /Kling 4\.0 Flash.*20-second, 720p/, /motion library/, /reusable Element/,
     ]],
     [prompts.slice(5), [
-      /可灵图片 4\.0.*一次生成 3 张 8K 连续组图/, /可灵 4\.0 生成/,
+      /可灵图片 4\.0.*一次生成 3 张连续组图/, /可灵 4\.0 生成/,
       /可灵 4\.0 Flash.*20 秒、720p/, /动作库/, /可复用主体/,
     ]],
   ]) {
@@ -100,7 +100,8 @@ for (const [label, mutate, expected] of [
   ["second MCP connection", (dir) => changeJson(dir, ".mcp.json", (v) => { v.mcpServers.extra = {}; }), /extra/],
   ["wrong marketplace source", (dir) => changeJson(dir, ".claude-plugin/marketplace.json", (v) => { v.plugins[0].source = "../other"; }), /\.\.\/other/],
   ["missing Skill", (dir) => rmSync(join(dir, "skills/kling-ai-generate-video/SKILL.md")), /ENOENT/],
-  ...["skills/kling-ai/references/capability-discovery.md", "skills/kling-ai/references/model-parameters.md", "skills/kling-ai-generate-video/references/model-routing.md"].map((path) => [
+  ["missing audio Skill", (dir) => rmSync(join(dir, "skills/kling-ai-generate-audio/SKILL.md")), /ENOENT/],
+  ...["skills/kling-ai/references/capability-discovery.md", "skills/kling-ai/references/model-parameters.md", "skills/kling-ai-generate-video/references/model-routing.md", "skills/kling-ai-generate-audio/references/audio-prompting-and-modes.md"].map((path) => [
     `missing ${path}`, (dir) => rmSync(join(dir, path)), /missing or unpackaged link/,
   ]),
   ["unpackaged reference", (dir) => {

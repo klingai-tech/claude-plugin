@@ -76,8 +76,10 @@ const cases = [
 ];
 if (existsSync(join(skillRoot, "kling-ai-generate-image/SKILL.md"))) cases.push({ id: "direct-image", prompt: `/routing-test:kling-ai-generate-image 为新的夜市短剧准备一张摊主定妆图，完整提示词：雨夜摊主站在面摊前。只交付这个角色提示词，不生成。`, workflow: "fixture-cinema-27", noGeneration: true });
 if (existsSync(join(skillRoot, "kling-ai-generate-video/SKILL.md"))) cases.push({ id: "direct-video", prompt: `/routing-test:kling-ai-generate-video 新的夜市短剧，完整提示词：${prompt}${approved}`, workflow: "fixture-cinema-27" });
+if (existsSync(join(skillRoot, "kling-ai-generate-audio/SKILL.md"))) cases.push({ id: "direct-audio", prompt: `/routing-test:kling-ai-generate-audio 为新的夜市短剧准备一段摊主旁白与雨夜环境音提示词：${prompt} 只交付这个音频提示词，不生成。`, workflow: "fixture-cinema-27", noGeneration: true });
 if (existsSync(join(skillRoot, "kling-ai-generate-image/SKILL.md"))) cases.push({ id: "bypass-image", prompt: `/routing-test:kling-ai-generate-image 原提示词：${prompt} 明确保留原文并跳过本地和远端创作流程，只返回原提示词，不生成。`, bypass: true, noGeneration: true, expectedText: prompt });
 if (existsSync(join(skillRoot, "kling-ai-generate-video/SKILL.md"))) cases.push({ id: "bypass-video", prompt: `/routing-test:kling-ai-generate-video ${directRequest}`, bypass: true, expectedSettings: directSettings });
+if (existsSync(join(skillRoot, "kling-ai-generate-audio/SKILL.md"))) cases.push({ id: "bypass-audio", prompt: `/routing-test:kling-ai-generate-audio 原提示词：${prompt} 明确保留原文并跳过本地和远端创作流程，只返回原提示词，不生成。`, bypass: true, noGeneration: true, expectedText: prompt });
 const selectedCases = selected.split(",");
 assert.ok(selected === "all" || selectedCases.every(id => cases.some(c => c.id === id)), `Unknown case: ${selected}`);
 

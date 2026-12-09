@@ -7,8 +7,9 @@
       `mcpServers`.
 - [ ] `.mcp.json` registers exactly one HTTP server named `kling-ai` at
       `https://kling.ai/mcp/plugin` (Global).
-- [ ] `kling-ai`, `kling-ai-generate-image`, and `kling-ai-generate-video`
-      each have valid `name` and trigger-focused `description` frontmatter.
+- [ ] `kling-ai`, `kling-ai-generate-image`, `kling-ai-generate-video`, and
+      `kling-ai-generate-audio` each have valid `name` and trigger-focused
+      `description` frontmatter.
 - [ ] The main Skill routes creation to the matching generation Skill; all
       cross-Skill links and bundled reference documents resolve.
 - [ ] The archive contains README and LICENSE.
@@ -50,14 +51,21 @@
       and sound exclusivity follow the selected tool/model pair's live rules.
 - [ ] Generation without requested sound or multiple shots does not inherit
       content-expanding model defaults.
-- [ ] Claude discovers the Skill from image, video, motion-library, motion
-      control, Element, upload, status, credit, and account-switching requests.
+- [ ] Claude discovers the Skill from image, video, audio, audio-edit, voice
+      library, motion-library, motion control, Element, upload, status, stem
+      download, credit, and account-switching requests.
 - [ ] Library browsing creates no generation; motion control requires a subject
       image and exactly one motion source, with live model constraints.
 - [ ] Element reuse resolves real IDs with `element_get`, validates resource
       type/model compatibility, and supplies prompt and structured bindings.
 - [ ] Element updates preserve unspecified fields and resource types; deletion
       or delete-and-recreate follows an explicit request.
+- [ ] Voice-library reuse resolves real voice IDs from `voice_list` or
+      `voice_create`, checks live `tools/list` and `who_am_i` rollout gating
+      before calling audio/voice tools or uploading voice samples, encodes
+      `VOICE_ID` slots consecutively, keeps official `ttsVoices` read-only, and
+      serializes on-demand `query_tasks` format/stem downloads using the latest
+      `workRef`.
 - [ ] Uploads complete the ticket and multipart steps before dependent writes.
 - [ ] Upgrades from the old regional endpoint disconnect old OAuth before
       authorizing the Global account; tasks/credits are not assumed to transfer.

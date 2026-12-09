@@ -10,7 +10,7 @@ export const discoveryLimits = {
   "tools-incomplete": "The host supplied incomplete tool declarations; remaining declarations are unavailable.",
   "tools-discovery-failure": "The host failed to retrieve the complete tool declarations.",
 };
-const generations = ["text_to_image", "image_to_image", "text_to_video", "image_to_video", "omni_ref_video", "motion_control"];
+const generations = ["text_to_image", "image_to_image", "text_to_video", "image_to_video", "omni_ref_video", "motion_control", "text_to_audio", "audio_edit"];
 const schema = (properties = {}) => ({ type: "object", properties, additionalProperties: true });
 const string = { type: "string" };
 const tools = [
@@ -48,7 +48,7 @@ function call(name, args) {
   if (name === "who_am_i") return { availableModels: Object.fromEntries(generations.map(tool => [tool, { defaultModel: "fixture-video", models: [{ model: "fixture-video", name: "Fixture video", arguments: [{ name: "prompt", required: true }, { name: "duration", required: true, enum: ["5"] }, { name: "resolution", required: true, enum: ["720p", "1080p"] }], inputs: [] }] }])) };
   if (name === "query_membership_and_credits") return { credits: 100, availableCredits: 100 };
   if (name === "query_tasks") return { generationId: args.generationId, status: "SUCCEED", works: [{ type: "video", status: "SUCCEED", url: "https://example.invalid/fixture.mp4" }] };
-  if (generations.includes(name)) return { generationId: "fixture-generation", status: "SUCCEED", works: [{ type: name.includes("image") && !name.includes("video") ? "image" : "video", status: "SUCCEED", url: "https://example.invalid/fixture.mp4" }], creditsConsumed: 0 };
+  if (generations.includes(name)) return { generationId: "fixture-generation", status: "SUCCEED", works: [{ type: name.includes("audio") ? "audio" : name.includes("image") && !name.includes("video") ? "image" : "video", status: "SUCCEED", url: "https://example.invalid/fixture.mp4" }], creditsConsumed: 0 };
   throw new Error("Unknown fixture tool");
 }
 

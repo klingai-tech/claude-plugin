@@ -36,7 +36,7 @@ const geminiServers = Object.values(json("gemini-extension.json").mcpServers);
 assert.equal(geminiServers.length, 1);
 assert.equal(geminiServers[0].url, endpoint, "Global MCP endpoint must match");
 
-const skills = ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video"];
+const skills = ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video", "kling-ai-generate-audio"];
 for (const name of skills) {
   const path = `skills/${name}/SKILL.md`;
   const frontmatter = read(path).match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1] ?? "";
