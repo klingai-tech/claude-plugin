@@ -16,7 +16,9 @@ const mcp = json(".mcp.json");
 assert.equal(plugin.name, "kling-ai");
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 assert.equal(plugin.version, pkg.version, "plugin and package versions must match");
-assert.equal(json("plugin.json").version, pkg.version, "plugin.json and package versions must match");
+for (const path of ["plugin.json", "gemini-extension.json"]) {
+  assert.equal(json(path).version, pkg.version, `${path} and package versions must match`);
+}
 assert.equal(plugin.skills, "./skills/");
 assert.equal(plugin.mcpServers, "./.mcp.json");
 assert.deepEqual(marketplace.plugins.map(({ name, source }) => ({ name, source })), [
@@ -30,6 +32,9 @@ assert.ok(read(".codex/config.toml").includes(`url = "${endpoint}"`), "Global MC
 const portable = json("mcp.json");
 assert.deepEqual(Object.keys(portable.mcpServers), ["kling-ai"]);
 assert.equal(portable.mcpServers["kling-ai"].url, endpoint, "Global MCP endpoint must match");
+const geminiServers = Object.values(json("gemini-extension.json").mcpServers);
+assert.equal(geminiServers.length, 1);
+assert.equal(geminiServers[0].url, endpoint, "Global MCP endpoint must match");
 
 const skills = ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video", "kling-ai-generate-audio"];
 for (const name of skills) {

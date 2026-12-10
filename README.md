@@ -109,7 +109,7 @@ The official Gemini CLI extension for Kling AI Global is maintained in the [Anti
 gemini extensions install https://github.com/klingai-dev/antigravity-plugin
 ```
 
-Start Gemini CLI, then run `/mcp auth kling-ai-global-plugin` to authorize your Global account. Run `/mcp` to check the connection. Generation uses credits from the Global account. For China accounts, install from the `cn` branch (`gemini extensions install https://github.com/klingai-dev/antigravity-plugin --ref cn`).
+Start Gemini CLI, then run `/mcp auth kling-ai-global-plugin` to authorize your Global account. Run `/mcp` to check the connection. Generation uses credits from the Global account. For China accounts, install from the `cn` branch (`gemini extensions install https://github.com/klingai-dev/antigravity-plugin --ref cn`). A compatibility `gemini-extension.json` is temporarily kept in this repository for existing installations.
 
 ### Connect MCP manually or use the CLI
 
