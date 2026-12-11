@@ -100,6 +100,11 @@
 
 ## Directory submission metadata
 
+- [ ] Sync the release's `.claude-plugin/plugin.json`, `.mcp.json`, README,
+      LICENSE, and tracked Skill Markdown files into `plugins/kling-ai/`.
+      Remove retired Skill files from the submission folder.
+- [ ] Run `claude plugin validate ./plugins/kling-ai --strict`. Select
+      `plugins/kling-ai` as the plugin folder in the directory portal.
 - [ ] Plugin name remains `kling-ai`; the repository marketplace name remains
       `klingai`, matching the existing manifests.
 - [ ] Any category requested by the submission portal matches the plugin's
