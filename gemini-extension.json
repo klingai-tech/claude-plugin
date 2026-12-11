@@ -1,6 +1,6 @@
 {
   "name": "kling-ai",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Compatibility mirror for Kling AI Global on Gemini CLI. Canonical Gemini CLI extension is maintained at https://github.com/klingai-dev/antigravity-plugin.",
   "mcpServers": {
     "kling-ai-global-plugin": {
