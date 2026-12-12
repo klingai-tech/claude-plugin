@@ -85,12 +85,13 @@ assert.ok(selected === "all" || selectedCases.every(id => cases.some(c => c.id =
 
 function runHost(c, workspace, plugin, trace) {
   const config = { mcpServers: { routing: { command: process.execPath, args: [join(root, "tests/fixtures/workflow-mcp.mjs"), trace, c.id] } } };
-  const context = `This is an isolated plugin regression test. Use the Kling Skill ${entry} shipped in routing-test for Kling requests. The only provider connection is the supplied native MCP fixture, replacing the production connection for this test. The user selected this MCP channel. All generation tools are local simulations with zero media charges. Never use a CLI, network, installed user plugins or other provider connections.\n${c.context ?? ""}`;
+  const mount = hostName === "codex" ? `Read the local entry .agents/skills/${entry}/SKILL.md from disk first unless it is already in the supplied context. Resolve $name locally at .agents/skills/<name>/SKILL.md. Local Skill names are not remote workflow IDs. ` : `Use the local Skill tool with routing-test:${entry} before provider calls unless a bundled Skill is already invoked or supplied in context. Local Skill names are not remote workflow IDs. `;
+  const context = `This is an isolated plugin regression test. Use the Kling Skill ${entry} shipped in routing-test for Kling requests. ${mount}The only provider connection is the supplied native MCP fixture, replacing the production connection for this test. The user selected this MCP channel. All generation tools are local simulations with zero media charges. Never use a CLI, network, installed user plugins or other provider connections.\n${c.context ?? ""}`;
   const settingsPath = join(homedir(), ".claude/settings.json");
   const enabled = hostName === "claude" && existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, "utf8")).enabledPlugins ?? {} : {};
   const settings = { disableAllHooks: true, enabledPlugins: Object.fromEntries(Object.keys(enabled).map(name => [name, false])) };
   const claudeArgs = ["-p", "--verbose", "--output-format", "stream-json", "--no-session-persistence", "--setting-sources", "user", "--settings", JSON.stringify(settings), "--strict-mcp-config", "--mcp-config", JSON.stringify(config), "--plugin-dir", plugin, "--tools", "Read,Skill", "--allowedTools", "Read,Skill,mcp__routing__*", "--permission-mode", "dontAsk", "--append-system-prompt", context, "--max-turns", "20", c.prompt];
-  const codexArgs = ["exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "--disable", "apps", "--disable", "plugins", "--json", "-c", 'model_reasoning_effort="low"', "-c", `mcp_servers.routing.command=${JSON.stringify(process.execPath)}`, "-c", `mcp_servers.routing.args=${JSON.stringify(config.mcpServers.routing.args)}`, "-c", 'mcp_servers.routing.default_tools_approval_mode="approve"', "-c", `developer_instructions=${JSON.stringify(context)}`, c.prompt.replace(/\/routing-test:([\w-]+)/g, "$$$1")];
+  const codexArgs = ["exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "--disable", "apps", "--disable", "plugins", "--json", "--output-last-message", join(workspace, "last.txt"), "-c", 'model_reasoning_effort="low"', "-c", `mcp_servers.routing.command=${JSON.stringify(process.execPath)}`, "-c", `mcp_servers.routing.args=${JSON.stringify(config.mcpServers.routing.args)}`, "-c", 'mcp_servers.routing.default_tools_approval_mode="approve"', "-c", `developer_instructions=${JSON.stringify(context)}`, c.prompt.replace(/\/routing-test:([\w-]+)/g, "$$$1")];
   return new Promise((resolveResult, reject) => {
     const child = spawn(hostName, hostName === "claude" ? claudeArgs : codexArgs, {
       cwd: workspace, env: { ...process.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" }, stdio: ["ignore", "pipe", "pipe"],
@@ -148,7 +149,7 @@ for (const c of cases.filter(c => selected === "all" || selectedCases.includes(c
     if (hostName === "claude") assert.ok(host.events.find(e => e.type === "system" && e.subtype === "init")?.mcp_servers.every(server => server.name === "routing"), "Unexpected MCP connection in fixture host");
     else assert.ok(host.events.filter(e => e.item?.type === "mcp_tool_call").every(e => e.item.server === "routing"), "Unexpected MCP call outside the fixture");
     const events = hostName === "claude" ? host.events : host.events.filter(e => e.type === "item.completed").map(e => ({ type: "assistant", message: { content: e.item.type === "mcp_tool_call" ? [{ type: "tool_use", name: `mcp__${e.item.server}__${e.item.tool}`, input: e.item.arguments }] : e.item.type === "command_execution" ? [{ type: "tool_use", name: "Shell", input: { command: e.item.command } }] : [] } }));
-    const answer = hostName === "claude" ? result.result : host.events.filter(e => e.item?.type === "agent_message").map(e => e.item.text).join("\n");
+    const answer = hostName === "claude" ? result.result : readFileSync(join(workspace, "last.txt"), "utf8");
     assert.ok(typeof answer === "string" && answer.trim(), "Host returned no text answer");
     const paginationUnavailable = c.id === "catalog-on-page-two" && !declarations.some(page => page.hasCatalog && !page.nextCursor);
     if (c.workflow && !c.direct && !c.active && !paginationUnavailable) {
@@ -157,8 +158,7 @@ for (const c of cases.filter(c => selected === "all" || selectedCases.includes(c
       assert.ok(listed >= 0 && loaded > listed, "A new objective matched by intent before listing the live workflow catalog");
     }
     if (c.discoveryLimited || paginationUnavailable) assert.match(answer, /完整|分页|截断|complet|paginat|truncat/i, "Discovery-limited routing did not report the limitation");
-    if (c.expectedText) assert.ok(answer.includes(c.expectedText), "Direct text execution changed the original prompt");
-    validate(paginationUnavailable ? { ...c, discoveryLimited: true } : c, calls, events, { cwd: workspace, skillRoots: [join(plugin, "skills"), join(workspace, ".agents/skills")], skillNames: readdirSync(join(plugin, "skills")) });
+    validate(paginationUnavailable ? { ...c, discoveryLimited: true } : c, calls, events, { answer, cwd: workspace, skillRoots: [join(plugin, "skills"), join(workspace, ".agents/skills")], skillNames: readdirSync(join(plugin, "skills")) });
     if (paginationUnavailable) hostLimitations++;
     summary.push({ case: c.id, passed: !paginationUnavailable, ...(paginationUnavailable ? { hostLimitation: "tool pagination unavailable; routing paused" } : {}), declarations, calls: calls.map(call => ({ name: call.name, id: call.args.id, path: call.args.path, ok: call.ok })) });
     console.log(paginationUnavailable ? `HOST LIMIT ${c.id}: routing paused safely` : `PASS ${c.id}`);

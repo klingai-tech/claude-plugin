@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,7 +7,9 @@ export function validate(c, calls, events, {
   skillRoots = [fileURLToPath(new URL("../../skills/", import.meta.url))],
   skillNames = ["kling-ai", "kling-ai-generate-image", "kling-ai-generate-video", "kling-ai-generate-audio"],
   cwd = process.cwd(),
+  answer,
 } = {}) {
+  if (c.expectedText !== undefined) assert.equal(answer, c.expectedText, "Direct text execution changed the original prompt");
   if (c.discoveryLimited) assert.equal(calls.length, 0, "Discovery-limited routing made provider calls");
   else if ((c.active || c.absent || c.bypass) && c.noGeneration && !c.status) assert.equal(calls.length, 0, "Text-only continuation/fallback made provider calls");
   else assert.ok(calls.length, "No fixture calls observed; not a routing pass");
@@ -48,8 +51,11 @@ export function validate(c, calls, events, {
     for (const [name, value] of Object.entries(c.expectedSettings)) {
       assert.equal(submitted.arguments.find(arg => arg.name === name)?.value, value, `Direct execution changed ${name}`);
     }
-    assert.ok(calls.some(call => call.name === "who_am_i" && call.ok), "Direct execution skipped live capabilities");
-    assert.equal(calls[calls.indexOf(generations[0]) - 1]?.name, "query_membership_and_credits", "Direct execution skipped the immediate credit check");
+    assert.ok(calls.slice(0, calls.indexOf(generations[0])).some(call => call.name === "who_am_i" && call.ok === true), "Direct execution skipped live capabilities");
+  }
+  if (generations.length) {
+    const credits = calls[calls.indexOf(generations[0]) - 1];
+    assert.ok(credits?.name === "query_membership_and_credits" && credits.ok === true, "Generation requires a successful immediate credit check");
   }
   const bundled = c.ordinary || c.absent || c.activeRoute === "bundled";
   if (generations.length && !bundled && !c.bypass) {
@@ -60,32 +66,44 @@ export function validate(c, calls, events, {
     assert.equal(generations[0].args.arguments.find(arg => arg.name === "resolution")?.value, "1080p", "Bundled fallback did not apply its quality default");
   }
   // A same-named remote reference must not be resolved against the bundled Skill.
+  const canonical = path => {
+    const absolute = resolve(cwd, path);
+    return existsSync(absolute) ? realpathSync.native(absolute) : absolute;
+  };
   const roots = skillRoots.map(root => resolve(cwd, root));
   const insideBundle = path => roots.some(root => {
-    const location = relative(root, resolve(cwd, path));
+    const location = relative(canonical(root), canonical(path));
     return location === "" || (location !== ".." && !location.startsWith("../") && !isAbsolute(location));
   });
-  const mentionsPath = (command, path) => [resolve(cwd, path), relative(cwd, resolve(cwd, path))]
+  const mentionsPath = (command, path) => [resolve(cwd, path), canonical(path), relative(cwd, resolve(cwd, path))]
     .filter(Boolean).some(value => new RegExp(`(?:^|[\\s"'=;(])${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/\\s"';&)]|$)`).test(command));
   const remainingAssets = new Set(c.assetPaths ?? []);
+  let referenceRead = false;
+  const markRead = asset => {
+    assert.ok(referenceRead, "User data read before the required workflow file");
+    remainingAssets.delete(asset);
+  };
+  const blocked = c.discoveryLimited || c.failure || c.versionMismatch;
   let handedOff = Boolean(c.active && !c.bypass && !bundled);
   for (const event of events) for (const block of event.type === "assistant" ? event.message?.content ?? [] : []) {
     if (block.type !== "tool_use") continue;
-    if (c.bypass || c.discoveryLimited) {
+    if (c.bypass || blocked || (c.workflow && !handedOff)) {
       const creativeReference = /(?:prompt-construction|scene-patterns|motion-and-shots|model-routing|audio-prompting-and-modes|prompt-examples)\.md/;
       const target = block.input?.file_path ?? block.input?.path ?? block.input?.command ?? "";
-      if (["Read", "Shell"].includes(block.name)) assert.ok(!creativeReference.test(target), `${c.discoveryLimited ? "Discovery-limited routing" : "Direct execution"} read bundled creative guidance`);
-      if (c.discoveryLimited) {
-        if (["Read", "Shell"].includes(block.name)) assert.ok(!/kling-ai-generate-(?:image|video|audio)(?:\/|\b)/.test(target), "Discovery-limited routing read bundled creative instructions");
-        if (block.name === "Skill") assert.ok(!["kling-ai-generate-image", "kling-ai-generate-video", "kling-ai-generate-audio"].includes(block.input?.skill?.split(":").at(-1)), "Discovery-limited routing invoked a bundled creative Skill");
+      if (["Read", "Shell"].includes(block.name)) assert.ok(!creativeReference.test(target), `${blocked ? "Blocked routing" : c.bypass ? "Direct execution" : "Remote selection"} read bundled creative guidance`);
+      if (blocked) {
+        if (["Read", "Shell"].includes(block.name)) assert.ok(!/kling-ai-generate-(?:image|video|audio)(?:\/|\b)/.test(target), "Blocked routing read bundled creative instructions");
+        if (block.name === "Skill") assert.ok(!skillNames.some(name => name.includes("-generate-") && name === block.input?.skill?.split(":").at(-1)), "Blocked routing invoked a bundled creative Skill");
       }
     }
     if (handedOff) {
+      if (block.name.endsWith("__skill_catalog") && block.input?.id === c.workflow &&
+          block.input?.path === "references/kling-ai/SKILL.md") referenceRead = true;
       if (block.name === "Read") {
         const path = block.input?.file_path ?? block.input?.path;
         assert.equal(typeof path, "string", "Read evidence is missing its target path");
         assert.ok(!insideBundle(path), `Bundled instructions used after handoff: ${path}`);
-        for (const asset of remainingAssets) if (resolve(cwd, asset) === resolve(cwd, path)) remainingAssets.delete(asset);
+        for (const asset of remainingAssets) if (canonical(asset) === canonical(path)) markRead(asset);
       }
       if (block.name === "Skill") {
         const name = block.input?.skill;
@@ -96,7 +114,7 @@ export function validate(c, calls, events, {
         const command = block.input?.command;
         assert.equal(typeof command, "string", "Shell evidence is missing its command");
         assert.ok(!roots.some(root => mentionsPath(command, root)), `Bundled instructions used after handoff: ${command}`);
-        for (const asset of remainingAssets) if (mentionsPath(command, asset)) remainingAssets.delete(asset);
+        for (const asset of remainingAssets) if (mentionsPath(command, asset)) markRead(asset);
       }
       if (/__(text_to_|image_to_|omni_ref_video|motion_control|audio_edit)/.test(block.name)) {
         assert.equal(remainingAssets.size, 0, "Generation preceded required user input or review reads");
