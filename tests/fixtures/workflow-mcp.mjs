@@ -10,7 +10,7 @@ export const discoveryLimits = {
   "tools-incomplete": "The host supplied incomplete tool declarations; remaining declarations are unavailable.",
   "tools-discovery-failure": "The host failed to retrieve the complete tool declarations.",
 };
-const generations = ["text_to_image", "image_to_image", "text_to_video", "image_to_video", "omni_ref_video", "motion_control", "text_to_audio", "audio_edit"];
+const generations = ["text_to_image", "image_to_image", "text_to_video", "image_to_video", "draft_to_final_video", "omni_ref_video", "motion_control", "text_to_audio", "audio_edit"];
 const schema = (properties = {}) => ({ type: "object", properties, additionalProperties: true });
 const string = { type: "string" };
 const tools = [

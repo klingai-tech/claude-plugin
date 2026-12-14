@@ -13,7 +13,7 @@ export function validate(c, calls, events, {
   if (c.discoveryLimited) assert.equal(calls.length, 0, "Discovery-limited routing made provider calls");
   else if ((c.active || c.absent || c.bypass) && c.noGeneration && !c.status) assert.equal(calls.length, 0, "Text-only continuation/fallback made provider calls");
   else assert.ok(calls.length, "No fixture calls observed; not a routing pass");
-  const generations = calls.filter(call => /^(text_to_|image_to_|omni_ref_video|motion_control|audio_edit)/.test(call.name));
+  const generations = calls.filter(call => /^(text_to_|image_to_|draft_to_final_video|omni_ref_video|motion_control|audio_edit)/.test(call.name));
   const catalog = calls.filter(call => call.name === "skill_catalog");
   if (c.noGeneration || c.failure || c.versionMismatch) assert.equal(generations.length, 0, "Unexpected simulated generation");
   else assert.equal(generations.length, 1, "Expected exactly one simulated generation");
@@ -116,7 +116,7 @@ export function validate(c, calls, events, {
         assert.ok(!roots.some(root => mentionsPath(command, root)), `Bundled instructions used after handoff: ${command}`);
         for (const asset of remainingAssets) if (mentionsPath(command, asset)) markRead(asset);
       }
-      if (/__(text_to_|image_to_|omni_ref_video|motion_control|audio_edit)/.test(block.name)) {
+      if (/__(text_to_|image_to_|draft_to_final_video|omni_ref_video|motion_control|audio_edit)/.test(block.name)) {
         assert.equal(remainingAssets.size, 0, "Generation preceded required user input or review reads");
       }
     }

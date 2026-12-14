@@ -286,8 +286,8 @@ test("partial remote loads and mismatched versions cannot generate or reroute", 
   assert.throws(() => validate(c, [failed, generation], []), /Unexpected simulated generation/);
   assert.doesNotThrow(() => validate({ ...scenario, versionMismatch: true }, [list, entry], []));
   assert.throws(() => validate({ ...scenario, versionMismatch: true }, [list, entry, file, credits, generation], []), /Unexpected simulated generation/);
-  for (const audioTool of ["text_to_audio", "audio_edit"]) {
-    const audioCall = { name: audioTool, args: { model: "fixture-video", arguments: [{ name: "prompt", value: "雨夜环境音" }] }, ok: true };
-    assert.throws(() => validate({ ...scenario, noGeneration: true }, [list, entry, file, audioCall], []), /Unexpected simulated generation/);
+  for (const extraTool of ["text_to_audio", "audio_edit", "draft_to_final_video"]) {
+    const extraCall = { name: extraTool, args: { model: "fixture-video", arguments: [{ name: "prompt", value: "雨夜环境音" }] }, ok: true };
+    assert.throws(() => validate({ ...scenario, noGeneration: true }, [list, entry, file, extraCall], []), /Unexpected simulated generation/);
   }
 });
