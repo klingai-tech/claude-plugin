@@ -291,3 +291,17 @@ test("partial remote loads and mismatched versions cannot generate or reroute", 
     assert.throws(() => validate({ ...scenario, noGeneration: true }, [list, entry, file, extraCall], []), /Unexpected simulated generation/);
   }
 });
+
+test("Kling 4.5 Preview follows live who_am_i without local non-member pre-blocking", () => {
+  for (const rel of [
+    "../skills/kling-ai/SKILL.md",
+    "../skills/kling-ai-generate-video/SKILL.md",
+    "../skills/kling-ai-generate-video/references/model-routing.md",
+  ]) {
+    const text = readFileSync(new URL(rel, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /confirms non-member|active Kling members only|member-only capabilities/i);
+    assert.match(text, /who_am_i\.availableModels/);
+    assert.match(text, /1080p.*30s.*480p.*10s|480p.*10s/i);
+    assert.match(text, /AUTH\.MembershipNeed/);
+  }
+});
