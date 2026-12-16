@@ -66,12 +66,18 @@ test("README and Skill offer the same five suggested prompts per language", () =
   assert.equal(prompts.length, 10);
   for (const [examples, expected] of [
     [prompts.slice(0, 5), [
-      /Kling Image 4\.0.*three images in one request/, /Kling 4\.5 Preview to generate.*30-second, 1080p/,
-      /Kling 4\.0 Flash.*20-second, 720p/, /motion library/, /reusable Element/,
+      /Kling 4\.5 Preview.*ancient Egyptian pyramids.*narration, music, and SFX/,
+      /Kling 4\.5 Preview.*uploaded outfit photo.*UGC video/,
+      /Kling 4\.0 Omni-Ref.*reference video.*Chinese Celestial Palace.*BGM/,
+      /Kling 4\.0 Omni-Ref.*Girl A and Girl B.*Kling Elements.*music video/,
+      /Kling Image 4\.0.*3 cinematic concept stills.*Odysseus's journey/,
     ]],
     [prompts.slice(5), [
-      /可灵图片 4\.0.*一次生成 3 张连续组图/, /可灵 4\.5 Preview 生成.*30 秒、1080p/,
-      /可灵 4\.0 Flash.*20 秒、720p/, /动作库/, /可复用主体/,
+      /可灵 4\.5 Preview.*古埃及金字塔.*旁白、背景乐和音效/,
+      /可灵 4\.5 Preview.*穿搭图片.*电商 UGC 视频/,
+      /可灵 4\.0 全能参考.*中式天宫美学大片.*BGM/,
+      /可灵 4\.0 全能参考.*主体库.*剧情 MV 视频/,
+      /可灵图片 4\.0.*3 张爆火中式天宫美学概念组图/,
     ]],
   ]) {
     expected.forEach((pattern, index) => assert.match(examples[index], pattern));
