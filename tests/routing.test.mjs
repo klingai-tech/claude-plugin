@@ -305,3 +305,21 @@ test("Kling 4.5 Preview follows live who_am_i without local non-member pre-block
     assert.match(text, /AUTH\.MembershipNeed/);
   }
 });
+
+test("live who_am_i field-level authority and generic skill_catalog pointer forwarding with zero leak", () => {
+  for (const rel of [
+    "../skills/kling-ai/SKILL.md",
+    "../skills/kling-ai/references/capability-discovery.md",
+    "../skills/kling-ai/references/model-parameters.md",
+    "../skills/kling-ai/references/troubleshooting.md",
+    "../skills/kling-ai-generate-video/SKILL.md",
+    "../skills/kling-ai-generate-video/references/model-routing.md",
+  ]) {
+    const text = readFileSync(new URL(rel, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /kling-45-preview-/i);
+    assert.doesNotMatch(text, /Kling 4\.5 Preview does not support those capabilities/i);
+    assert.match(text, /inputs\[\]\.description/);
+    assert.match(text, /skill_catalog/);
+    assert.match(text, /workflowSource/);
+  }
+});
