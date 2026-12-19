@@ -404,3 +404,9 @@ To install the full Agent Plugin with its bundled Skills, open **Powers** →
 - [Privacy policy](https://kling.ai/docs/privacy-policy)
 - [User service agreement and support contacts](https://kling.ai/docs/user-policy)
 - [Support email](mailto:support@kling.ai)
+
+## Trademark & License Scope
+
+Kling, KLING AI, 可灵 and related marks are trademarks of KLING AI Pte Ltd and
+its affiliates. This license covers the plugin source in this repository only,
+not the Kling AI service or its generated content.
