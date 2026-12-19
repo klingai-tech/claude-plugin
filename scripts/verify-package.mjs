@@ -74,4 +74,47 @@ for (const path of publicFiles) {
   }
 }
 
-console.log(`Claude plugin ${pkg.version} verified: metadata, MCP connection, Skill identities, and public links.`);
+// Verify clean Anthropic Directory subfolder (plugins/kling-ai)
+const dirPluginRoot = "plugins/kling-ai";
+const dirManifest = json(`${dirPluginRoot}/.claude-plugin/plugin.json`);
+assert.equal(dirManifest.name, "kling-ai");
+assert.equal(dirManifest.version, pkg.version, "plugins/kling-ai version must match package version");
+assert.equal(dirManifest.skills, "./skills/");
+assert.equal(dirManifest.mcpServers, "./.mcp.json");
+const allowedManifestKeys = new Set([
+  "name", "version", "description", "author", "homepage", "repository", "license",
+  "keywords", "tags", "categories", "contributors", "skills", "mcpServers",
+  "privacyPolicyUrl", "_comment", "$comment",
+]);
+for (const key of Object.keys(dirManifest)) {
+  assert.ok(allowedManifestKeys.has(key), `disallowed field in ${dirPluginRoot}/.claude-plugin/plugin.json: ${key}`);
+}
+assert.equal(read(`${dirPluginRoot}/.mcp.json`), read(".mcp.json"), "directory .mcp.json must match root");
+assert.equal(read(`${dirPluginRoot}/LICENSE`), read("LICENSE"), "directory LICENSE must match root");
+assert.ok(readFileSync(join(root, `${dirPluginRoot}/.claude-plugin/icon.png`)).equals(readFileSync(join(root, "assets/kling-logo.png"))), "directory icon.png must match assets/kling-logo.png");
+
+const allowedDirFiles = new Set([
+  ".claude-plugin/plugin.json", ".claude-plugin/icon.png", ".mcp.json", "README.md", "LICENSE",
+]);
+function verifyDirectorySubfolder(relDir) {
+  for (const name of readdirSync(join(root, dirPluginRoot, relDir))) {
+    if (name === ".DS_Store" || name === "__MACOSX" || name.startsWith("._")) continue;
+    const rel = relDir === "." ? name : `${relDir}/${name}`;
+    const full = join(root, dirPluginRoot, rel);
+    const stat = lstatSync(full);
+    assert.ok(!stat.isSymbolicLink(), `symbolic link in ${dirPluginRoot}: ${rel}`);
+    if (stat.isDirectory()) {
+      assert.ok(rel === ".claude-plugin" || rel === "skills" || rel.startsWith("skills/"), `unexpected directory in ${dirPluginRoot}: ${rel}`);
+      verifyDirectorySubfolder(rel);
+    } else if (stat.isFile()) {
+      assert.ok(/\.(md|json|png)$/i.test(name) || name === "LICENSE", `disallowed file type in ${dirPluginRoot}: ${rel}`);
+      assert.ok(allowedDirFiles.has(rel) || rel.startsWith("skills/"), `unexpected file in ${dirPluginRoot}: ${rel}`);
+      if (rel.startsWith("skills/")) {
+        assert.equal(read(`${dirPluginRoot}/${rel}`), read(rel), `unsynced skill file in ${dirPluginRoot}: ${rel}`);
+      }
+    }
+  }
+}
+verifyDirectorySubfolder(".");
+
+console.log(`Claude plugin ${pkg.version} verified: metadata, MCP connection, Skill identities, directory subfolder, and public links.`);
