@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "claude-plugin-test-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  for (const path of ["package.json", "plugin.json", "gemini-extension.json", ".claude-plugin", ".codex", ".mcp.json", "mcp.json", "README.md", "LICENSE", "scripts", "skills"]) {
+  for (const path of ["package.json", "plugin.json", "gemini-extension.json", ".claude-plugin", ".codex", ".mcp.json", "mcp.json", "README.md", "LICENSE", "scripts", "skills", "assets", "plugins"]) {
     cpSync(join(root, path), join(directory, path), { recursive: true });
   }
   return directory;
@@ -41,7 +41,7 @@ test("isolated package validates without a parent repository or development docs
 
 test("release versions are not confused with model names", (t) => {
   const directory = fixture(t);
-  for (const path of ["package.json", "plugin.json", "gemini-extension.json", ".claude-plugin/plugin.json"]) {
+  for (const path of ["package.json", "plugin.json", "gemini-extension.json", ".claude-plugin/plugin.json", "plugins/kling-ai/.claude-plugin/plugin.json"]) {
     changeJson(directory, path, (value) => { value.version = "1.4.0"; });
   }
   const result = verify(directory);
@@ -89,6 +89,8 @@ test("new linked Skill references are discovered automatically", (t) => {
   const directory = fixture(t);
   writeFileSync(join(directory, "skills/kling-ai/references/extra.md"), "# Extra reference\n");
   append(directory, "skills/kling-ai/SKILL.md", "\n[Extra](references/extra.md)\n");
+  writeFileSync(join(directory, "plugins/kling-ai/skills/kling-ai/references/extra.md"), "# Extra reference\n");
+  append(directory, "plugins/kling-ai/skills/kling-ai/SKILL.md", "\n[Extra](references/extra.md)\n");
   const result = verify(directory);
   assert.equal(result.status, 0, result.output);
 });
@@ -123,6 +125,8 @@ for (const [label, mutate, expected] of [
     const path = join(dir, "skills/kling-ai/SKILL.md");
     writeFileSync(path, readFileSync(path, "utf8").replace("name: kling-ai\n", "") + "\nname: kling-ai\n");
   }, /skills\/kling-ai\/SKILL\.md/],
+  ["script inside directory subfolder", (dir) => writeFileSync(join(dir, "plugins/kling-ai/helper.mjs"), "export {};\n"), /disallowed file type in plugins\/kling-ai/],
+  ["unrecognized manifest key in directory subfolder", (dir) => changeJson(dir, "plugins/kling-ai/.claude-plugin/plugin.json", (v) => { v.displayName = "Kling AI"; }), /disallowed field in plugins\/kling-ai/],
 ]) {
   test(`rejects ${label}`, (t) => {
     const directory = fixture(t);
