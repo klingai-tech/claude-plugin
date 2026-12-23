@@ -1,0 +1,23 @@
+{
+  "name": "kling-ai",
+  "version": "1.6.5",
+  "description": "Official Kling AI Global plugin for Claude: generate 3-45s videos with Kling 4.5 Preview (including 480p Draft-to-1080p upgrade via draft_to_final_video), Kling 4.0 Omni-Ref, Kling Image 4.0, Kling Audio 1.0, Motion Control, and reusable Elements via OAuth 2.1.",
+  "author": {
+    "name": "KLING AI Pte Ltd"
+  },
+  "homepage": "https://kling.ai/",
+  "repository": "https://github.com/klingai-tech/claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "kling",
+    "kling-ai",
+    "claude-code",
+    "image-generation",
+    "video-generation",
+    "audio-generation",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "privacyPolicyUrl": "https://kling.ai/docs/privacy-policy"
+}
