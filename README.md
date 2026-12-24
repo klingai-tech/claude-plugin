@@ -124,6 +124,8 @@ Use one Kling integration per assistant. The plugin already registers
 
 [Official instructions for other MCP clients and CLI commands](https://kling.ai/app/mcp/guide)
 
+For a manual connection, use the [Claude Code HTTP command and read-only check](https://klingai-developers.github.io/kling-ai-mcp/claude-code.html). Skip the command if the plugin is already active.
+
 ### Connect in VS Code and GitHub Copilot
 
 [Add the official Global MCP to VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522kling-ai-global%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fkling.ai%252Fmcp%252Fplugin%2522%257D)
