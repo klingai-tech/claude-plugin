@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "kling-ai",
   "displayName": "Kling AI",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "description": "🔥 Kling 4.5 Preview (3–45s cinematic video, native audio, 480p-to-1080p draft upgrade & multi-image ref) — Create images (Kling Image 4.0), videos (Kling 4.5 Preview / 4.0 / 4.0 Flash), and audio (Audio 1.0), manage voices & Elements, and apply motion control in Claude.",
   "author": {
     "name": "KLING AI Pte Ltd"
